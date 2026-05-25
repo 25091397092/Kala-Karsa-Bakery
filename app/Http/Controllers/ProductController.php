@@ -34,7 +34,7 @@ class ProductController extends Controller
         }
 
         // 3. High-performance JSON metadata filtering (e.g. category, brand, size, color)
-        $metadataFilters = ['brand', 'category', 'size', 'color', 'tags'];
+        $metadataFilters = ['category', 'tags'];
         foreach ($metadataFilters as $filter) {
             if ($request->filled($filter)) {
                 $query->searchMetadata($filter, $request->input($filter));
@@ -45,7 +45,7 @@ class ProductController extends Controller
 
         return Inertia::render('products/index', [
             'products' => $products,
-            'filters' => $request->only(['search', 'brand', 'category', 'size', 'color']),
+            'filters' => $request->only(['search', 'category', 'size', 'color']),
         ]);
     }
 

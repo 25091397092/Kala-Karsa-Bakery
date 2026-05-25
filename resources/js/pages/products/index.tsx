@@ -42,10 +42,7 @@ interface ProductsProps {
   };
   filters: {
     search: string;
-    brand: string;
     category: string;
-    size: string;
-    color: string;
   };
 }
 
@@ -71,10 +68,7 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
     stock: '',
     is_active: true,
     metadata: {
-      brand: '',
       category: '',
-      color: '',
-      size: '',
     }
   });
 
@@ -89,10 +83,7 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
     stock: '',
     is_active: true,
     metadata: {
-      brand: '',
       category: '',
-      color: '',
-      size: '',
     }
   });
 
@@ -108,10 +99,7 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
       stock: product.stock.toString(),
       is_active: product.is_active,
       metadata: {
-        brand: product.metadata?.brand || '',
         category: product.metadata?.category || '',
-        color: product.metadata?.color || '',
-        size: product.metadata?.size || '',
       }
     });
     setIsEditOpen(true);
@@ -270,7 +258,7 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
                 <Input
                   id="name"
                   required
-                  placeholder="e.g. Nike Air Max Red"
+                  placeholder="e.g.  Croissant Cokelat"
                   value={addForm.data.name}
                   onChange={(e) => addForm.setData('name', e.target.value)}
                 />
@@ -316,7 +304,7 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
                 <Label htmlFor="description">Deskripsi</Label>
                 <textarea
                   id="description"
-                  placeholder="Detail deskripsi spesifikasi produk..."
+                  placeholder="Detail deskripsi produk..."
                   className="flex min-h-20 w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-neutral-400 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-neutral-400 dark:focus-visible:ring-neutral-600 focus-visible:border-neutral-400 dark:focus-visible:border-neutral-600 disabled:cursor-not-allowed disabled:opacity-50"
                   value={addForm.data.description}
                   onChange={(e) => addForm.setData('description', e.target.value)}
@@ -343,47 +331,15 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <Label htmlFor="brand">Brand / Merk</Label>
-                    <Input
-                      id="brand"
-                      placeholder="e.g. Nike"
-                      value={addForm.data.metadata.brand}
-                      onChange={(e) => addForm.setData('metadata', { ...addForm.data.metadata, brand: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1">
                     <Label htmlFor="category">Kategori</Label>
                     <Input
                       id="category"
-                      placeholder="e.g. Sneaker"
+                      placeholder="e.g. Bread"
                       value={addForm.data.metadata.category}
                       onChange={(e) => addForm.setData('metadata', { ...addForm.data.metadata, category: e.target.value })}
                     />
                   </div>
                 </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <Label htmlFor="color">Warna</Label>
-                    <Input
-                      id="color"
-                      placeholder="e.g. Merah"
-                      value={addForm.data.metadata.color}
-                      onChange={(e) => addForm.setData('metadata', { ...addForm.data.metadata, color: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="size">Ukuran (Size)</Label>
-                    <Input
-                      id="size"
-                      placeholder="e.g. 42"
-                      value={addForm.data.metadata.size}
-                      onChange={(e) => addForm.setData('metadata', { ...addForm.data.metadata, size: e.target.value })}
-                    />
-                  </div>
-                </div>
-              </div>
-
               <div className="flex items-center space-x-2 pt-2">
                 <Checkbox
                   id="is_active"
@@ -506,14 +462,6 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <Label htmlFor="edit_brand">Brand / Merk</Label>
-                    <Input
-                      id="edit_brand"
-                      value={editForm.data.metadata.brand}
-                      onChange={(e) => editForm.setData('metadata', { ...editForm.data.metadata, brand: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1">
                     <Label htmlFor="edit_category">Kategori</Label>
                     <Input
                       id="edit_category"
@@ -530,14 +478,6 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
                       id="edit_color"
                       value={editForm.data.metadata.color}
                       onChange={(e) => editForm.setData('metadata', { ...editForm.data.metadata, color: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="edit_size">Ukuran (Size)</Label>
-                    <Input
-                      id="edit_size"
-                      value={editForm.data.metadata.size}
-                      onChange={(e) => editForm.setData('metadata', { ...editForm.data.metadata, size: e.target.value })}
                     />
                   </div>
                 </div>

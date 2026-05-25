@@ -222,7 +222,7 @@ test('checkout creates order with historical snapshots and calls midtrans snap',
         'sku' => 'RUN-001',
         'price' => 100000,
         'stock' => 10,
-        'metadata' => ['brand' => 'Nike', 'color' => 'Blue'],
+        'metadata' => ['category' => 'Bread'],
         'is_active' => true,
     ]);
 

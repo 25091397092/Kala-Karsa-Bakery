@@ -42,8 +42,7 @@ class ProductFactory extends Factory
             'price' => fake()->randomFloat(2, 10000, 1000000),
             'stock' => fake()->numberBetween(5, 50),
             'metadata' => [
-                'brand' => fake()->randomElement(['Nike', 'Adidas', 'Puma']),
-                'category' => 'shoes',
+                'category' => 'Bread', 
                 'color' => fake()->safeColorName(),
                 'size' => fake()->randomElement(['S', 'M', 'L', 'XL']),
             ],
