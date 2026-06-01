@@ -135,7 +135,16 @@ export default function Dashboard() {
     <>
       <Head title={`${roleName} Dashboard`} />
 
-      <div className="flex-1 space-y-6 p-6 max-w-7xl mx-auto w-full">
+      {!isAdminOrOwner && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+          background: 'radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255,180,180,0.3) 0%, transparent 70%), radial-gradient(ellipse 80% 50% at 50% 100%, rgba(200,30,50,0.22) 0%, transparent 70%)',
+        }} />
+      )}
+      <div className="flex-1 space-y-6 p-6 max-w-7xl mx-auto w-full" style={{ position: 'relative', zIndex: 1 }}>
         {/* Welcome Block */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800/70 pb-5">
           <div className="space-y-1">

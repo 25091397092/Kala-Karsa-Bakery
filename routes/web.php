@@ -67,6 +67,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\PaymentChannelController;
+use App\Http\Controllers\CategoryController;
 
 // Midtrans Payment Webhook Callback (Exclude CSRF Verification)
 Route::post('payment/callback', [OrderController::class, 'callback'])
@@ -121,6 +122,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('products', [ProductController::class, 'store'])->name('products.store');
         Route::put('products/{product}', [ProductController::class, 'update'])->name('products.update');
         Route::delete('products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+
+        // Admin Category Management
+        Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
 
         // Admin Stock Adjustments & Opname Count Reconciliation
         Route::post('stock/opnames', [StockController::class, 'storeOpname'])->name('stock.opname.store');

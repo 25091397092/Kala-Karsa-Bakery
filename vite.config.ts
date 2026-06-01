@@ -28,4 +28,15 @@ export default defineConfig({
             formVariants: true,
         }),
     ],
+    server: {
+        cors: {
+            origin: '*',
+        },
+        host: '0.0.0.0',
+        hmr: {
+            host: 'amperage-yeast-triceps.ngrok-free.dev',
+            protocol: 'wss',
+            clientPort: 443,
+        },
+    },
 });

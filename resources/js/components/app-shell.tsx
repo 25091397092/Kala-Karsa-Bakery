@@ -17,5 +17,17 @@ export function AppShell({ children, variant = 'sidebar' }: Props) {
         );
     }
 
-    return <SidebarProvider defaultOpen={isOpen}>{children}</SidebarProvider>;
+    return (
+        <SidebarProvider
+            defaultOpen={isOpen}
+            style={{
+                '--sidebar-width': '16rem',
+                background: 'transparent',
+                minHeight: '100vh',
+            } as React.CSSProperties}
+            className="p-0 gap-0"
+        >
+            {children}
+        </SidebarProvider>
+    );
 }

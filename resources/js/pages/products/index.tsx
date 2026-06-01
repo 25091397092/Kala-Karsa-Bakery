@@ -8,6 +8,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -27,6 +34,34 @@ import {
 import { DataTable } from './data-table';
 import { getColumns, Product } from './columns';
 
+const CATEGORIES = [
+  'Breads',
+  'Cake & Tart',
+  'Chiffon & Rolls Cake',
+  'Cookies',
+  'Lapis',
+  'Pastry & Danish',
+  'Pudding',
+  'Snackbox',
+  'Traditional',
+];
+
+// Generate SKU: PROD-{3digit urut}{4 huruf dari nama}
+// e.g. name="Chocolate Croissant", total=5 → PROD-006CHCO
+function generateSku(name: string, total: number): string {
+  const seq = String(total + 1).padStart(3, '0');
+  const initials = name
+    .toUpperCase()
+    .replace(/[^A-Z\s]/g, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 4)
+    .padEnd(4, 'X');
+  return `PROD-${seq}${initials}`;
+}
+
 interface ProductsProps {
   products: {
     data: Product[];
@@ -44,9 +79,10 @@ interface ProductsProps {
     search: string;
     category: string;
   };
+  categories?: { id: number; name: string; slug: string }[];
 }
 
-export default function ProductsIndex({ products, filters }: ProductsProps) {
+export default function ProductsIndex({ products, filters, categories: dbCategories = [] }: ProductsProps) {
   const page = usePage();
   const user = (page.props as any).auth?.user;
   const roles = user?.roles || [];
@@ -55,8 +91,35 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isAddCatOpen, setIsAddCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [catLoading, setCatLoading] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+
+  // Merge DB categories with static fallback, deduplicate
+  const allCategories = useMemo(() => {
+    const dbNames = dbCategories.map(c => c.name);
+    const merged = [...new Set([...CATEGORIES, ...dbNames])];
+    return merged.sort();
+  }, [dbCategories]);
+
+  const handleAddCategory = () => {
+    if (!newCatName.trim()) return;
+    setCatLoading(true);
+    router.post('/categories', { name: newCatName.trim() }, {
+      preserveScroll: true,
+      onSuccess: () => {
+        toast.success(`Kategori "${newCatName.trim()}" berhasil ditambahkan!`);
+        setNewCatName('');
+        setIsAddCatOpen(false);
+      },
+      onError: (errors) => {
+        toast.error(Object.values(errors)[0] as string || 'Gagal menambahkan kategori.');
+      },
+      onFinish: () => setCatLoading(false),
+    });
+  };
 
   // 1. Inertia Form for Adding Product
   const addForm = useForm({
@@ -258,20 +321,80 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
                 <Input
                   id="name"
                   required
-                  placeholder="e.g.  Croissant Cokelat"
+                  placeholder="e.g. Croissant Cokelat"
                   value={addForm.data.name}
-                  onChange={(e) => addForm.setData('name', e.target.value)}
+                  onChange={(e) => {
+                    const name = e.target.value;
+                    addForm.setData({
+                      ...addForm.data,
+                      name,
+                      sku: generateSku(name, products.total),
+                    });
+                  }}
                 />
               </div>
 
+              {/* ── Kategori (dipindah ke atas SKU) ── */}
+              <div className="border border-neutral-100 dark:border-neutral-900 rounded-lg p-3 space-y-3 bg-neutral-50/50 dark:bg-neutral-900/30">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-semibold text-neutral-800 dark:text-neutral-300">Kategori</Label>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddCatOpen(v => !v)}
+                    className="text-xs text-[#994d47] font-medium flex items-center gap-1 hover:opacity-80 cursor-pointer"
+                  >
+                    <Plus className="h-3 w-3" /> Tambah Kategori
+                  </button>
+                </div>
+
+                {isAddCatOpen && (
+                  <div className="flex gap-2 items-center p-3 rounded-lg border border-dashed border-[#bfb9a3] bg-[#faf9f4]">
+                    <Input
+                      placeholder="Nama kategori baru..."
+                      value={newCatName}
+                      onChange={(e) => setNewCatName(e.target.value)}
+                      className="h-8 text-sm"
+                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleAddCategory}
+                      disabled={catLoading || !newCatName.trim()}
+                      className="h-8 bg-[#350616] text-white hover:bg-[#66281f] cursor-pointer shrink-0"
+                    >
+                      {catLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Simpan'}
+                    </Button>
+                  </div>
+                )}
+
+                <Select
+                  value={addForm.data.metadata.category}
+                  onValueChange={(value) => addForm.setData('metadata', { ...addForm.data.metadata, category: value })}
+                >
+                  <SelectTrigger id="category" className="w-full">
+                    <SelectValue placeholder="Pilih kategori..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {allCategories.map((cat) => (
+                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="space-y-1">
-                <Label htmlFor="sku">SKU Produk (Unik)</Label>
+                <Label htmlFor="sku">
+                  SKU Produk
+                  <span className="ml-2 text-xs text-neutral-400 font-normal">(otomatis, bisa diedit)</span>
+                </Label>
                 <Input
                   id="sku"
                   required
-                  placeholder="e.g. NK-AMR-42"
+                  placeholder="PROD-001ABCD"
                   value={addForm.data.sku}
                   onChange={(e) => addForm.setData('sku', e.target.value)}
+                  className="font-mono text-sm"
                 />
               </div>
 
@@ -327,19 +450,6 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
 
               {/* High-Performance Metadata Filtering */}
               <div className="border-t border-neutral-100 dark:border-neutral-900 pt-4 space-y-3">
-                <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-300">Spesifikasi Metadata (Pencarian)</h3>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <Label htmlFor="category">Kategori</Label>
-                    <Input
-                      id="category"
-                      placeholder="e.g. Bread"
-                      value={addForm.data.metadata.category}
-                      onChange={(e) => addForm.setData('metadata', { ...addForm.data.metadata, category: e.target.value })}
-                    />
-                  </div>
-                </div>
               <div className="flex items-center space-x-2 pt-2">
                 <Checkbox
                   id="is_active"
@@ -349,6 +459,7 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
                 <Label htmlFor="is_active" className="text-sm font-medium cursor-pointer">
                   Aktifkan produk di katalog penjualan
                 </Label>
+                </div>
               </div>
 
               <SheetFooter className="pt-4 border-t border-neutral-100 dark:border-neutral-900 mt-auto">
@@ -463,11 +574,19 @@ export default function ProductsIndex({ products, filters }: ProductsProps) {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <Label htmlFor="edit_category">Kategori</Label>
-                    <Input
-                      id="edit_category"
+                    <Select
                       value={editForm.data.metadata.category}
-                      onChange={(e) => editForm.setData('metadata', { ...editForm.data.metadata, category: e.target.value })}
-                    />
+                      onValueChange={(value) => editForm.setData('metadata', { ...editForm.data.metadata, category: value })}
+                    >
+                      <SelectTrigger id="edit_category" className="w-full">
+                        <SelectValue placeholder="Pilih kategori..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allCategories.map((cat) => (
+                          <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 

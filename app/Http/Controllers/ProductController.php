@@ -44,8 +44,9 @@ class ProductController extends Controller
         $products = $query->latest()->paginate(12)->withQueryString();
 
         return Inertia::render('products/index', [
-            'products' => $products,
-            'filters' => $request->only(['search', 'category', 'size', 'color']),
+            'products'   => $products,
+            'filters'    => $request->only(['search', 'category', 'size', 'color']),
+            'categories' => \App\Models\Category::orderBy('name')->get(['id', 'name', 'slug']),
         ]);
     }
 
